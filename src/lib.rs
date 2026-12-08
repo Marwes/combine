@@ -603,7 +603,7 @@ pub mod lib {
     pub use std::*;
 }
 
-#[cfg(feature = "std")]
+#[cfg(any(feature = "std", feature = "alloc"))]
 #[doc(inline)]
 pub use crate::stream::easy;
 
