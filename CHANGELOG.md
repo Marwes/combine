@@ -1,3 +1,5 @@
+## [4.6.10](https://github.com/Marwes/combine/compare/v4.6.9..v4.6.10) - 2026-12-08
+
 ## [4.6.9](https://github.com/Marwes/combine/compare/v4.6.8..v4.6.9) - 2026-10-15
 
 ### Bug Fixes
