@@ -80,7 +80,16 @@
 //! ```
 //!
 //! [`EasyParser::easy_parse`]: super::super::parser::EasyParser::easy_parse
-use std::{error::Error as StdError, fmt};
+use core::{error::Error as StdError, fmt};
+
+// `std` implies `alloc`, so these are available whenever this module is
+// compiled (it is gated behind `std` or `alloc`, see `stream/mod.rs`).
+use alloc::{
+    boxed::Box,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use crate::error::{Info as PrimitiveInfo, ParseResult, StreamError, Tracked};
 
@@ -275,6 +284,9 @@ where
         *self == Self::end_of_input()
     }
 
+    // Match the `cfg` on `StreamError::other` in `error.rs`: without `std`
+    // the trait does not have this method.
+    #[cfg(feature = "std")]
     #[inline]
     fn other<E>(err: E) -> Self
     where
@@ -702,7 +714,7 @@ impl<T, R, P> Errors<T, R, P> {
         T: PartialEq,
         R: PartialEq,
     {
-        use std::cmp::Ordering;
+        use core::cmp::Ordering;
 
         // Only keep the errors which occurred after consuming the most amount of data
         match self.position.cmp(&other.position) {
