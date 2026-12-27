@@ -11,9 +11,9 @@ use crate::{
     ErrorOffset, Parser, Stream, StreamOnce,
 };
 
-/// Takes a number of parsers and tries to apply them each in order.
-/// Fails if all the parsers fails or if an applied parser fails after it has committed to its
-/// parse.
+/// Tries the parsers in order until one succeeds or fails after committing to its parse.
+/// For example, `many1(digit())` fails on the first character of `"let"` without consuming
+/// input, so the next parser can try the same input.
 ///
 /// ```
 /// # #[macro_use]
@@ -30,6 +30,21 @@ use crate::{
 /// assert_eq!(parser.parse("123abc"), Ok(("123".to_string(), "abc")));
 /// assert!(parser.parse(":123").is_err());
 /// # }
+/// ```
+///
+/// When two alternatives share a prefix, the first may commit before it fails.
+/// Here `string("let")` consumes `"le"` before it encounters `'x'`. Wrap it in
+/// [`attempt`](crate::attempt) so the second parser can try the original input.
+/// Use `attempt` only where needed, as backtracking can make errors less precise.
+///
+/// ```
+/// use combine::{attempt, choice, parser::char::string, Parser};
+///
+/// let mut parser = choice!(string("let"), string("lex"));
+/// assert!(parser.parse("lex").is_err());
+///
+/// let mut parser = choice!(attempt(string("let")), string("lex"));
+/// assert_eq!(parser.parse("lex"), Ok(("lex", "")));
 /// ```
 #[macro_export]
 macro_rules! choice {
@@ -520,7 +535,8 @@ where
 }
 
 /// Takes a tuple, a slice or an array of parsers and tries to apply them each in order.
-/// Fails if all the parsers fails or if an applied parser consumes input before failing.
+/// Fails if all the parsers fail or if one fails after committing to its parse.
+/// See [`attempt`](crate::attempt) for alternatives that share a prefix.
 ///
 /// ```
 /// # extern crate combine;
@@ -592,6 +608,7 @@ where
 }
 
 /// Equivalent to [`p1.or(p2)`].
+/// Wrap `p1` in [`attempt`](crate::attempt) to let `p2` retry after `p1` consumes a shared prefix.
 ///
 /// If you are looking to chain 3 or more parsers using `or` you may consider using the
 /// [`choice!`] macro instead, which can be clearer and may result in a faster parser.

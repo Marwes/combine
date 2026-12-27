@@ -433,6 +433,7 @@ pub trait Parser<Input: Stream> {
 
     /// Returns a parser which attempts to parse using `self`. If `self` fails without committing
     /// it tries to consume the same input using `p`.
+    /// See [`attempt`](crate::attempt) for alternatives that share a prefix.
     ///
     /// If you are looking to chain 3 or more parsers using `or` you may consider using the
     /// [`choice!`] macro instead, which can be clearer and may result in a faster parser.
